@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Feedback Tracker</title>
+  <style>
+    :root {
+      --color-ground: #FAFAF8;
+      --color-text: #2C2C2C;
+      --color-text-secondary: #656565;
+      --color-border: #E8E8E6;
+      --color-accent: #4A8A8A;
+      --color-positive: #6BA67B;
+      --color-constructive: #D89B4B;
+      --color-neutral: #8B8B8B;
+      --color-input-bg: #FFFFFF;
+      --color-card-bg: #FFFFFF;
+
+      --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      --font-size-body: 16px;
+      --font-size-small: 14px;
+      --font-size-xs: 12px;
+      --font-size-h2: 20px;
+      --font-size-h3: 18px;
+
+      --spacing-xs: 4px;
+      --spacing-sm: 8px;
+      --spacing-md: 16px;
+      --spacing-lg: 24px;
+      --spacing-xl: 32px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-ground: #1a1a18;
+        --color-text: #f0f0f0;
+        --color-text-secondary: #b0b0b0;
+        --color-border: #2a2a28;
+        --color-input-bg: #242422;
+        --color-card-bg: #1f1f1d;
+      }
+    }
+
+    :root[data-theme="light"] {
+      --color-ground: #FAFAF8;
+      --color-text: #2C2C2C;
+      --color-text-secondary: #656565;
+      --color-border: #E8E8E6;
+      --color-accent: #4A8A8A;
+      --color-positive: #6BA67B;
+      --color-constructive: #D89B4B;
+      --color-neutral: #8B8B8B;
+      --color-input-bg: #FFFFFF;
+      --color-card-bg: #FFFFFF;
+    }
+
+    :root[data-theme="dark"] {
+      --color-ground: #1a1a18;
+      --color-text: #f0f0f0;
+      --color-text-secondary: #b0b0b0;
+      --color-border: #2a2a28;
+      --color-accent: #6BA8A8;
+      --color-positive: #7FC08B;
+      --color-constructive: #E0B366;
+      --color-neutral: #9D9D9D;
+      --color-input-bg: #242422;
+      --color-card-bg: #1f1f1d;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      font-family: var(--font-family-base);
+    }
+
+    body {
+      background-color: var(--color-ground);
+      color: var(--color-text);
+      font-size: var(--font-size-body);
+      line-height: 1.6;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: var(--spacing-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--spacing-lg);
+      min-height: 100vh;
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-lg);
+      padding-bottom: var(--spacing-lg);
+      border-bottom: 1px solid var(--color-border);
+      grid-column: 1 / -1;
+    }
+
+    .header h1 {
+      font-size: var(--font-size-h2);
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .theme-toggle {
+      background: var(--color-input-bg);
+      border: 1px solid var(--color-border);
+      border-radius: 4px;
+      padding: var(--spacing-sm) var(--spacing-md);
+      font-size: var(--font-size-small);
+      cursor: pointer;
+      color: var(--color-text);
+      transition: all 0.2s;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--color-accent);
+    }
+
+    .theme-toggle:active {
+      background-color: var(--color-border);
+    }
+
+    /* Form Section */
+    .form-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-lg);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-sm);
+    }
+
+    label {
+      font-size: var(--font-size-small);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--color-text-secondary);
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      font-family: var(--font-family-base);
+      font-size: var(--font-size-body);
+      padding: var(--spacing-md);
+      border: 1px solid var(--color-border);
+      border-radius: 4px;
+      background-color: var(--color-input-bg);
+      color: var(--color-text);
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px rgba(74, 138, 138, 0.1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+      font-size: var(--font-size-body);
+    }
+
+    .sentiment-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: var(--spacing-sm);
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      padding: var(--spacing-sm);
+      border-radius: 4px;
+      border: 1px solid var(--color-border);
+      transition: all 0.2s;
+    }
+
+    .radio-option input[type="radio"] {
+      margin-right: var(--spacing-sm);
+      cursor: pointer;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--color-accent);
+    }
+
+    .radio-option input[type="radio"]:focus {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    .radio-option:hover {
+      border-color: var(--color-accent);
+    }
+
+    .radio-option input[type="radio"]:checked + label {
+      font-weight: 600;
+    }
+
+    .radio-option label {
+      margin: 0;
+      cursor: pointer;
+      text-transform: capitalize;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--color-text);
+      font-size: var(--font-size-body);
+    }
+
+    .button {
+      background-color: var(--color-accent);
+      color: #FFFFFF;
+      border: none;
+      padding: var(--spacing-md) var(--spacing-lg);
+      font-size: var(--font-size-body);
+      font-weight: 500;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .button:hover:not(:disabled) {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .button:focus {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    .button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .error {
+      color: #c7453c;
+      font-size: var(--font-size-small);
+      padding: var(--spacing-sm);
+      background-color: rgba(199, 69, 60, 0.1);
+      border-radius: 4px;
+      display: none;
+    }
+
+    .error.show {
+      display: block;
+    }
+
+    /* Names Section */
+    .section-title {
+      font-size: var(--font-size-h3);
+      font-weight: 600;
+      margin-bottom: var(--spacing-md);
+      letter-spacing: -0.3px;
+    }
+
+    .names-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-sm);
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .name-item {
+      padding: var(--spacing-md);
+      background-color: var(--color-card-bg);
+      border: 1px solid var(--color-border);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .name-item:hover {
+      border-color: var(--color-accent);
+      background-color: var(--color-ground);
+    }
+
+    .name-item.active {
+      background-color: var(--color-accent);
+      color: #FFFFFF;
+      border-color: var(--color-accent);
+    }
+
+    .name-item.active .name-label {
+      color: #FFFFFF;
+    }
+
+    .name-label {
+      font-weight: 500;
+      flex: 1;
+    }
+
+    .feedback-count {
+      font-size: var(--font-size-xs);
+      background-color: var(--color-border);
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border-radius: 12px;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    .name-item.active .feedback-count {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+    }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      padding: var(--spacing-xs);
+      font-size: var(--font-size-body);
+      transition: color 0.2s;
+      margin-left: var(--spacing-sm);
+    }
+
+    .btn-delete:hover {
+      color: #c7453c;
+    }
+
+    .name-item.active .btn-delete {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .name-item.active .btn-delete:hover {
+      color: #FFB3B3;
+    }
+
+    /* Feedback Section */
+    .feedback-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-lg);
+    }
+
+    .feedback-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .feedback-header .section-title {
+      margin-bottom: 0;
+    }
+
+    .empty-state {
+      padding: var(--spacing-xl);
+      text-align: center;
+      color: var(--color-text-secondary);
+      background-color: var(--color-card-bg);
+      border-radius: 4px;
+      border: 1px dashed var(--color-border);
+    }
+
+    .empty-state-title {
+      font-weight: 500;
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .feedback-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-md);
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    .feedback-entry {
+      padding: var(--spacing-md);
+      background-color: var(--color-card-bg);
+      border: 1px solid var(--color-border);
+      border-radius: 4px;
+      border-left: 4px solid var(--color-neutral);
+      transition: all 0.2s;
+    }
+
+    .feedback-entry:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .feedback-entry.positive {
+      border-left-color: var(--color-positive);
+    }
+
+    .feedback-entry.constructive {
+      border-left-color: var(--color-constructive);
+    }
+
+    .feedback-entry.neutral {
+      border-left-color: var(--color-neutral);
+    }
+
+    .feedback-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .sentiment-pill {
+      display: inline-block;
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border-radius: 12px;
+      font-size: var(--font-size-xs);
+      font-weight: 500;
+      text-transform: capitalize;
+      letter-spacing: 0.3px;
+    }
+
+    .sentiment-pill.positive {
+      background-color: rgba(107, 166, 123, 0.15);
+      color: var(--color-positive);
+    }
+
+    .sentiment-pill.constructive {
+      background-color: rgba(216, 155, 75, 0.15);
+      color: var(--color-constructive);
+    }
+
+    .sentiment-pill.neutral {
+      background-color: rgba(139, 139, 139, 0.15);
+      color: var(--color-neutral);
+    }
+
+    .feedback-timestamp {
+      font-size: var(--font-size-xs);
+      color: var(--color-text-secondary);
+      margin-left: auto;
+    }
+
+    .feedback-text {
+      color: var(--color-text);
+      line-height: 1.6;
+      word-wrap: break-word;
+    }
+
+    .btn-clear-feedback {
+      background: none;
+      border: 1px solid var(--color-border);
+      color: var(--color-text-secondary);
+      padding: var(--spacing-sm) var(--spacing-md);
+      font-size: var(--font-size-small);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-clear-feedback:hover {
+      border-color: #c7453c;
+      color: #c7453c;
+    }
+
+    /* Scrollbar styling */
+    .names-list::-webkit-scrollbar,
+    .feedback-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .names-list::-webkit-scrollbar-track,
+    .feedback-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .names-list::-webkit-scrollbar-thumb,
+    .feedback-list::-webkit-scrollbar-thumb {
+      background: var(--color-border);
+      border-radius: 3px;
+    }
+
+    .names-list::-webkit-scrollbar-thumb:hover,
+    .feedback-list::-webkit-scrollbar-thumb:hover {
+      background: var(--color-text-secondary);
+    }
+
+    /* Focus visible for accessibility */
+    *:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    /* Reduce motion */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+
+    .loading {
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Team Feedback Tracker</h1>
+      <button class="theme-toggle" id="themeToggle">Dark Mode</button>
+    </div>
+
+    <div class="form-panel">
+      <div>
+        <div class="section-title">Add Team Member</div>
+        <div class="form-group">
+          <label for="nameInput">Name</label>
+          <input
+            type="text"
+            id="nameInput"
+            placeholder="Enter team leader name"
+            autocomplete="off"
+          >
+          <div class="error" id="nameError"></div>
+          <button class="button" id="addNameBtn">Add Person</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Add Feedback</div>
+        <div class="form-group">
+          <label for="selectedName">Select Person</label>
+          <select id="selectedName">
+            <option value="">-- Choose a person --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="feedbackText">Feedback</label>
+          <textarea
+            id="feedbackText"
+            placeholder="Enter your feedback with specific examples..."
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Feedback Type</label>
+          <div class="sentiment-group">
+            <div class="radio-option">
+              <input
+                type="radio"
+                id="sentimentPositive"
+                name="sentiment"
+                value="positive"
+                checked
+              >
+              <label for="sentimentPositive">Positive</label>
+            </div>
+            <div class="radio-option">
+              <input
+                type="radio"
+                id="sentimentConstructive"
+                name="sentiment"
+                value="constructive"
+              >
+              <label for="sentimentConstructive">Constructive</label>
+            </div>
+            <div class="radio-option">
+              <input
+                type="radio"
+                id="sentimentNeutral"
+                name="sentiment"
+                value="neutral"
+              >
+              <label for="sentimentNeutral">Neutral</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="error" id="feedbackError"></div>
+        <button class="button" id="addFeedbackBtn">Add Feedback</button>
+      </div>
+
+      <div>
+        <div class="section-title">Team Members</div>
+        <div class="names-list" id="namesList"></div>
+      </div>
+    </div>
+
+    <div class="feedback-panel">
+      <div class="feedback-header">
+        <div class="section-title" id="feedbackTitle">Select a person to view feedback</div>
+        <button class="btn-clear-feedback" id="clearFeedbackBtn" style="display: none;">
+          Clear All
+        </button>
+      </div>
+      <div id="feedbackContainer">
+        <div class="empty-state">
+          <div class="empty-state-title">No one selected</div>
+          <p>Select a team member from the list to view their feedback history.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // API endpoints
+    const API = {
+      getPeople: () => fetch('/api/people').then(r => r.json()),
+      addPerson: (name) => fetch('/api/people', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      }).then(r => r.json()),
+      deletePerson: (id) => fetch(`/api/people/${id}`, { method: 'DELETE' }).then(r => r.json()),
+      getFeedback: (personId) => fetch(`/api/feedback/${personId}`).then(r => r.json()),
+      addFeedback: (personId, text, sentiment) => fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ person_id: personId, text, sentiment })
+      }).then(r => r.json()),
+      deleteFeedback: (personId) => fetch(`/api/feedback/${personId}`, { method: 'DELETE' }).then(r => r.json()),
+    };
+
+    // State
+    let people = [];
+    let selectedPerson = null;
+    let selectedPersonId = null;
+
+    // Initialize
+    setupTheme();
+    loadData();
+    attachEventListeners();
+
+    // Theme management
+    function setupTheme() {
+      const toggle = document.getElementById('themeToggle');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const storedTheme = localStorage.getItem('theme') || (prefersDark ? 'dark' : 'light');
+
+      applyTheme(storedTheme);
+
+      toggle.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme') || storedTheme;
+        const next = current === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        localStorage.setItem('theme', next);
+      });
+    }
+
+    function applyTheme(theme) {
+      if (theme === 'light' || theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeToggle').textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+      }
+    }
+
+    // Load initial data
+    async function loadData() {
+      try {
+        people = await API.getPeople();
+        renderNames();
+        updateNameSelect();
+      } catch (err) {
+        showError('nameError', 'Failed to load team members');
+      }
+    }
+
+    // Event listeners
+    function attachEventListeners() {
+      document.getElementById('addNameBtn').addEventListener('click', addPerson);
+      document.getElementById('nameInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') addPerson();
+      });
+
+      document.getElementById('addFeedbackBtn').addEventListener('click', addFeedback);
+      document.getElementById('feedbackText').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && e.ctrlKey) addFeedback();
+      });
+
+      document.getElementById('selectedName').addEventListener('change', (e) => {
+        selectPerson(e.target.value ? parseInt(e.target.value) : null);
+      });
+
+      document.getElementById('clearFeedbackBtn').addEventListener('click', clearAllFeedback);
+    }
+
+    // Add person
+    async function addPerson() {
+      const input = document.getElementById('nameInput');
+      const nameError = document.getElementById('nameError');
+      const name = input.value.trim();
+
+      nameError.classList.remove('show');
+
+      if (!name) {
+        showError('nameError', 'Please enter a name');
+        return;
+      }
+
+      const btn = document.getElementById('addNameBtn');
+      btn.disabled = true;
+      btn.classList.add('loading');
+
+      try {
+        const result = await API.addPerson(name);
+        if (result.error) {
+          showError('nameError', result.error);
+        } else {
+          input.value = '';
+          input.focus();
+          loadData();
+        }
+      } catch (err) {
+        showError('nameError', 'Failed to add person');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('loading');
+      }
+    }
+
+    // Delete person
+    async function deletePerson(id, name) {
+      if (!confirm(`Remove ${name} and all their feedback?`)) return;
+
+      try {
+        await API.deletePerson(id);
+        if (selectedPersonId === id) {
+          selectPerson(null);
+        }
+        loadData();
+      } catch (err) {
+        alert('Failed to delete person');
+      }
+    }
+
+    // Select person
+    function selectPerson(id) {
+      selectedPersonId = id;
+      const person = people.find(p => p.id === id);
+      selectedPerson = person ? person.name : null;
+      renderNames();
+      renderFeedback();
+      document.getElementById('selectedName').value = id || '';
+    }
+
+    // Add feedback
+    async function addFeedback() {
+      const feedbackError = document.getElementById('feedbackError');
+      const selectedName = document.getElementById('selectedName').value;
+      const text = document.getElementById('feedbackText').value.trim();
+      const sentiment = document.querySelector('input[name="sentiment"]:checked').value;
+
+      feedbackError.classList.remove('show');
+
+      if (!selectedName) {
+        showError('feedbackError', 'Please select a person');
+        return;
+      }
+
+      if (!text) {
+        showError('feedbackError', 'Please enter feedback');
+        return;
+      }
+
+      const btn = document.getElementById('addFeedbackBtn');
+      btn.disabled = true;
+      btn.classList.add('loading');
+
+      try {
+        const result = await API.addFeedback(parseInt(selectedName), text, sentiment);
+        if (result.error) {
+          showError('feedbackError', result.error);
+        } else {
+          document.getElementById('feedbackText').value = '';
+          document.getElementById('sentimentPositive').checked = true;
+          renderFeedback();
+          loadData();
+        }
+      } catch (err) {
+        showError('feedbackError', 'Failed to add feedback');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('loading');
+      }
+    }
+
+    // Clear all feedback for selected person
+    async function clearAllFeedback() {
+      if (!selectedPersonId) return;
+
+      if (!confirm(`Delete all feedback for ${selectedPerson}?`)) return;
+
+      try {
+        await API.deleteFeedback(selectedPersonId);
+        renderFeedback();
+        loadData();
+      } catch (err) {
+        alert('Failed to clear feedback');
+      }
+    }
+
+    // Render names list
+    function renderNames() {
+      const container = document.getElementById('namesList');
+      container.innerHTML = '';
+
+      if (people.length === 0) {
+        container.innerHTML = '<div class="empty-state" style="padding: var(--spacing-md);"><p>No team members yet</p></div>';
+        return;
+      }
+
+      people.forEach(person => {
+        const div = document.createElement('div');
+        div.className = `name-item ${selectedPersonId === person.id ? 'active' : ''}`;
+        div.innerHTML = `
+          <span class="name-label">${escapeHtml(person.name)}</span>
+          <span class="feedback-count">${person.feedback_count || 0}</span>
+          <button class="btn-delete" onclick="deletePerson(${person.id}, '${escapeHtml(person.name)}'); event.stopPropagation();">✕</button>
+        `;
+        div.addEventListener('click', () => selectPerson(person.id));
+        container.appendChild(div);
+      });
+    }
+
+    // Update name select dropdown
+    function updateNameSelect() {
+      const select = document.getElementById('selectedName');
+      const current = select.value;
+      select.innerHTML = '<option value="">-- Choose a person --</option>';
+      people.forEach(person => {
+        const opt = document.createElement('option');
+        opt.value = person.id;
+        opt.textContent = person.name;
+        select.appendChild(opt);
+      });
+      select.value = current;
+    }
+
+    // Render feedback
+    async function renderFeedback() {
+      const container = document.getElementById('feedbackContainer');
+      const title = document.getElementById('feedbackTitle');
+      const clearBtn = document.getElementById('clearFeedbackBtn');
+
+      if (!selectedPersonId) {
+        container.innerHTML = `<div class="empty-state">
+          <div class="empty-state-title">No one selected</div>
+          <p>Select a team member from the list to view their feedback history.</p>
+        </div>`;
+        title.textContent = 'Select a person to view feedback';
+        clearBtn.style.display = 'none';
+        return;
+      }
+
+      try {
+        const feedbackList = await API.getFeedback(selectedPersonId);
+
+        title.textContent = `Feedback for ${escapeHtml(selectedPerson)}`;
+
+        if (feedbackList.length === 0) {
+          container.innerHTML = `<div class="empty-state">
+            <div class="empty-state-title">No feedback yet</div>
+            <p>Add your first feedback entry using the form on the left.</p>
+          </div>`;
+          clearBtn.style.display = 'none';
+          return;
+        }
+
+        container.innerHTML = `<div class="feedback-list">${feedbackList.map(fb => `
+          <div class="feedback-entry ${fb.sentiment}">
+            <div class="feedback-meta">
+              <span class="sentiment-pill ${fb.sentiment}">${fb.sentiment}</span>
+              <span class="feedback-timestamp">${fb.formattedDate}</span>
+            </div>
+            <div class="feedback-text">${escapeHtml(fb.text)}</div>
+          </div>
+        `).join('')}</div>`;
+
+        clearBtn.style.display = 'block';
+      } catch (err) {
+        container.innerHTML = '<div class="empty-state"><p>Failed to load feedback</p></div>';
+        clearBtn.style.display = 'none';
+      }
+    }
+
+    // Escape HTML to prevent XSS
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Show error
+    function showError(elementId, message) {
+      const el = document.getElementById(elementId);
+      el.textContent = message;
+      el.classList.add('show');
+    }
+  </script>
+</body>
+</html>

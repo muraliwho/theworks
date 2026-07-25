@@ -22,8 +22,14 @@ application code yet. Treat this repo as a blank slate that is expected to grow.
 
 ```
 theworks/
-├── README.md     # Project description
-└── CLAUDE.md     # This file — guidance for AI assistants
+├── public/
+│   └── index.html           # Frontend: responsive web app
+├── server.js                # Express server with REST API
+├── db.js                    # SQLite database layer
+├── package.json             # Node.js dependencies
+├── feedback.db              # SQLite database (auto-created)
+├── README.md                # Project description
+└── CLAUDE.md                # This file — guidance for AI assistants
 ```
 
 Update this tree as directories and files are added.
@@ -52,17 +58,40 @@ Update this tree as directories and files are added.
 
 ## Build, test, and run
 
-No build or test tooling exists yet. Once it does, document the exact commands
-here so they can be run without guessing, for example:
+**Team Feedback Tracker** is a Node.js web app with SQLite backend.
 
-- **Install dependencies:** _(add command)_
-- **Build:** _(add command)_
-- **Run tests:** _(add command)_
-- **Run locally:** _(add command)_
-- **Lint / format:** _(add command)_
+- **Install dependencies:** `npm install`
+- **Run locally:** `npm start` (starts server on http://localhost:3000)
+- **Watch mode (development):** `npm run dev` (auto-restarts on file changes)
+- **Build:** Not needed; app runs from source
+- **Run tests:** No test suite yet
 
-When you introduce tooling, verify these commands actually work before
-recording them, and prefer a single canonical command per task.
+The app auto-creates `feedback.db` on first run. All data is persisted to SQLite.
+
+## Architecture
+
+**Team Feedback Tracker** is a full-stack web application:
+
+- **Frontend:** Vanilla HTML/CSS/JavaScript, responsive design, dark/light theme support
+- **Backend:** Node.js with Express, REST API
+- **Database:** SQLite with better-sqlite3, auto-initialized on startup
+- **Data Model:**
+  - `people` table: team member names with feedback count
+  - `feedback` table: feedback entries with sentiment type, text, and timestamp
+  - Foreign key constraints and indexes for performance
+
+**API Endpoints:**
+- `GET /api/people` — list all team members
+- `POST /api/people` — add a team member
+- `DELETE /api/people/:id` — remove a person and their feedback
+- `GET /api/feedback/:personId` — get feedback for a specific person
+- `POST /api/feedback` — add feedback entry
+- `DELETE /api/feedback/:personId` — clear all feedback for a person
+- `GET /api/feedback` — export all feedback (admin)
+
+**Data Persistence:**
+All feedback and team member data is stored in SQLite and persists across server restarts.
+No data loss on refresh; data is server-side, not browser-dependent.
 
 ## Conventions
 
