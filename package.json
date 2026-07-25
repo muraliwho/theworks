@@ -1,0 +1,19 @@
+{
+  "name": "team-feedback-tracker",
+  "version": "1.0.0",
+  "description": "Web app for capturing and managing feedback for team leaders during performance reviews",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": ["feedback", "performance-review", "team-management"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2",
+    "better-sqlite3": "^9.2.2",
+    "cors": "^2.8.5"
+  }
+}

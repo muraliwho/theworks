@@ -1,0 +1,7 @@
+node_modules/
+feedback.db
+feedback.db-shm
+feedback.db-wal
+.DS_Store
+*.log
+.env
